@@ -1,6 +1,6 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, readFileSync } from 'node:fs';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -108,8 +108,7 @@ const LOGIN_SCENARIO = `# Login\n\n1. Open the home page.\n2. Click the user acc
 
 async function runScenario(calls: Array<{ name: string; args: Record<string, unknown> }>) {
   await settings.update({ websiteUrl: siteUrl, username: USERNAME, password: PASSWORD });
-  writeFileSync(join(dataDir, 'login.md'), LOGIN_SCENARIO);
-  const scenario = await scenarios.importFile(join(dataDir, 'login.md'));
+  const scenario = await scenarios.importContent('login.md', LOGIN_SCENARIO);
   const service = new RunsService(repository, scenarios, settings, executor, () => scriptedLlm(calls));
   const started = await service.start(scenario.id);
   for (let i = 0; i < 240; i += 1) {

@@ -33,10 +33,10 @@ npm run dev:frontend        # UI on http://localhost:3000
 Then open http://localhost:3000:
 
 1. Save the **website URL** (e.g. `http://localhost:4000`), **username** and **password**.
-2. Import a scenario by path, e.g. `scenarios/login.md`. The backend reads the file from disk.
+2. Import a scenario: paste its Markdown or choose a `.md` file (content is stored in the app, no re-import). Or click **Import from scenarios folder** to import the files in `scenarios/` that are not imported yet.
 3. Click **Run with AI**. The run page shows the live browser, the agent log, steps,
    screenshots, and the final report. You can cancel a run from that page.
-4. After editing the `.md` file, click **Re-import** to reload it from its source file. **Edit** changes the stored copy only. **Delete** removes a scenario.
+4. **Re-import** appears only for scenarios imported from the scenarios folder; it reloads the file. **Edit** changes the stored copy only. **Delete** removes a scenario.
 
 ## Agent loop
 

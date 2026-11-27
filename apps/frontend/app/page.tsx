@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { api, type PublicSettings, type RunRecord, type ScenarioSummary } from '../lib/api';
 
 interface EditingScenario {
@@ -19,7 +19,7 @@ export default function DashboardPage() {
   const [password, setPassword] = useState('');
   const [scenarios, setScenarios] = useState<ScenarioSummary[]>([]);
   const [runs, setRuns] = useState<RunRecord[]>([]);
-  const [scenarioPath, setScenarioPath] = useState('scenarios/');
+  const [draft, setDraft] = useState({ title: '', fileName: '', content: '' });
   const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState<EditingScenario | null>(null);
@@ -69,8 +69,34 @@ export default function DashboardPage() {
 
   function importScenario(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    run(() => api.importScenario({ path: scenarioPath.trim() }), 'Scenario imported.').then((imported) => {
-      if (imported) setScenarioPath('');
+    run(
+      () =>
+        api.importScenario({
+          title: draft.title.trim() || undefined,
+          fileName: draft.fileName.trim() || 'scenario.md',
+          content: draft.content,
+        }),
+      'Scenario imported.',
+    ).then((imported) => {
+      if (imported) setDraft({ title: '', fileName: '', content: '' });
+    });
+  }
+
+  function loadScenarioFile(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    file
+      .text()
+      .then((content) => setDraft((current) => ({ ...current, fileName: file.name, content })))
+      .catch((error) => setMessage({ kind: 'error', text: `Cannot read file: ${errorText(error)}` }));
+  }
+
+  function importFolder() {
+    run(() => api.importFolder(), 'Scenarios folder checked.').then((result) => {
+      if (result) {
+        setMessage({ kind: 'ok', text: `Imported ${result.imported.length} scenario(s); ${result.skipped.length} already imported.` });
+      }
     });
   }
 
@@ -146,15 +172,37 @@ export default function DashboardPage() {
       <section className="card">
         <h2>Import Markdown scenario</h2>
         <form onSubmit={importScenario}>
-          <label htmlFor="path">Path to the scenario file (.md)</label>
-          <input id="path" value={scenarioPath} onChange={(event) => setScenarioPath(event.target.value)} placeholder="scenarios/quotation.md" required />
+          <label htmlFor="scenario-file">Choose a .md file (its content is read in the browser)</label>
+          <input id="scenario-file" type="file" accept=".md,text/markdown" onChange={loadScenarioFile} disabled={busy} />
+          <label htmlFor="scenario-title">Scenario title</label>
+          <input
+            id="scenario-title"
+            value={draft.title}
+            onChange={(event) => setDraft({ ...draft, title: event.target.value })}
+            placeholder="Defaults to the first heading of the content"
+          />
+          <label htmlFor="scenario-content">Scenario content</label>
+          <textarea
+            id="scenario-content"
+            value={draft.content}
+            onChange={(event) => setDraft({ ...draft, content: event.target.value })}
+            placeholder="# Login&#10;&#10;1. Open the home page."
+            style={{ minHeight: 160 }}
+          />
           <p style={{ fontSize: 12, color: 'var(--muted)' }}>
-            The file is read from disk by the backend (absolute path, or relative to the directory the backend was started from). Re-import reads it again.
+            The Markdown content is sent to the backend and stored in the app. It is not linked to a file on disk, so it cannot be re-imported.
           </p>
           <div className="row">
-            <button type="submit" disabled={busy || scenarioPath.trim().length === 0}>Import scenario</button>
+            <button type="submit" disabled={busy || draft.content.trim().length === 0}>Import scenario</button>
           </div>
         </form>
+        <h3>Scenarios folder</h3>
+        <p style={{ fontSize: 12, color: 'var(--muted)' }}>
+          Imports the .md files of the backend scenarios folder that are not imported yet. These scenarios can be re-imported from their file.
+        </p>
+        <div className="row">
+          <button onClick={importFolder} disabled={busy}>Import from scenarios folder</button>
+        </div>
       </section>
 
       <section className="card full">
@@ -177,7 +225,9 @@ export default function DashboardPage() {
                       <button onClick={() => startRun(scenario.id)} disabled={busy || !settings.hasPassword || !settings.websiteUrl}>
                         Run with AI
                       </button>
-                      <button onClick={() => reimportScenario(scenario)} disabled={busy || !scenario.sourcePath}>Re-import</button>
+                      {scenario.sourcePath && (
+                        <button onClick={() => reimportScenario(scenario)} disabled={busy}>Re-import</button>
+                      )}
                       <button onClick={() => openEditor(scenario)} disabled={busy}>Edit</button>
                       <button onClick={() => deleteScenario(scenario)} disabled={busy}>Delete</button>
                     </div>
@@ -192,7 +242,7 @@ export default function DashboardPage() {
             <h3>Edit scenario ({editing.fileName})</h3>
             <label htmlFor="edit-content">Scenario content</label>
             <textarea id="edit-content" value={editing.content} onChange={(event) => setEditing({ ...editing, content: event.target.value })} style={{ minHeight: 320 }} />
-            <p style={{ fontSize: 12, color: 'var(--muted)' }}>Changes are saved in the app only. Use Re-import to reload the source file, which overwrites these changes.</p>
+            <p style={{ fontSize: 12, color: 'var(--muted)' }}>Changes are saved in the app only. Re-import (folder scenarios only) reloads the file and overwrites these changes.</p>
             <div className="row">
               <button type="submit" disabled={busy || editing.content.trim().length === 0}>Save changes</button>
               <button type="button" onClick={() => setEditing(null)} disabled={busy}>Cancel</button>

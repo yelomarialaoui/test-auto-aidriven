@@ -16,8 +16,17 @@ export class ScenariosController {
   }
 
   @Post()
-  importFile(@Body() body: { path?: unknown }) {
-    return this.scenarios.importFile(typeof body?.path === 'string' ? body.path : '');
+  importContent(@Body() body: { fileName?: unknown; content?: unknown; title?: unknown }) {
+    return this.scenarios.importContent(
+      typeof body?.fileName === 'string' ? body.fileName : '',
+      typeof body?.content === 'string' ? body.content : '',
+      typeof body?.title === 'string' ? body.title : undefined,
+    );
+  }
+
+  @Post('import-folder')
+  importFolder() {
+    return this.scenarios.importFolder();
   }
 
   @Post(':id/reimport')

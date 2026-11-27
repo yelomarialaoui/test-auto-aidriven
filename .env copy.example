@@ -11,6 +11,7 @@ TEST_PASSWORD=demo-password
 PORT=3001
 CORS_ORIGIN=http://localhost:3000
 DATA_DIR=./data
+SCENARIOS_DIR=../../scenarios
 # Show the Chromium window while the agent works (set to true for CI)
 BROWSER_HEADLESS=false
 BROWSER_SLOW_MO_MS=300

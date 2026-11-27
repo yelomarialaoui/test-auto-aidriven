@@ -17,10 +17,18 @@ export interface Scenario extends ScenarioSummary {
   content: string;
 }
 
+export interface FolderImportResult {
+  imported: ScenarioSummary[];
+  /** File names already imported from the folder. */
+  skipped: string[];
+}
+
 interface ScenarioSource {
   path?: string;
   fileName: string;
   content: string;
+  /** Explicit title; when absent the first Markdown heading is used. */
+  title?: string;
 }
 
 const MAX_SCENARIO_BYTES = 100_000;
@@ -29,9 +37,11 @@ const ID_PATTERN = /^[\w-]+$/;
 @Injectable()
 export class ScenarioService {
   private readonly dir: string;
+  private readonly scenariosDir: string;
 
   constructor(@Inject(APP_CONFIG) config: AppConfig) {
     this.dir = join(config.dataDir, 'scenarios');
+    this.scenariosDir = config.scenariosDir;
   }
 
   async list(): Promise<ScenarioSummary[]> {
@@ -54,11 +64,38 @@ export class ScenarioService {
     }
   }
 
-  async importFile(path: string): Promise<Scenario> {
-    const source = await this.readSource(path);
-    const scenario = this.toScenario(randomUUID(), source);
+  async importContent(fileName: string, content: string, title?: string): Promise<Scenario> {
+    const name = basename(fileName.trim());
+    if (extname(name).toLowerCase() !== '.md') {
+      throw new BadRequestException('Scenario file name must end with .md');
+    }
+    const scenario = this.toScenario(randomUUID(), { fileName: name, content, title: title?.trim() || undefined });
     await this.write(scenario);
     return scenario;
+  }
+
+  /** Imports every Markdown file of the scenarios folder that is not imported yet. */
+  async importFolder(): Promise<FolderImportResult> {
+    let names: string[];
+    try {
+      names = (await readdir(this.scenariosDir)).filter((name) => extname(name).toLowerCase() === '.md').sort();
+    } catch {
+      throw new BadRequestException(`Scenarios folder not found: ${this.scenariosDir}`);
+    }
+    const known = new Set((await this.list()).map((scenario) => scenario.sourcePath));
+    const result: FolderImportResult = { imported: [], skipped: [] };
+    for (const name of names) {
+      const path = join(this.scenariosDir, name);
+      if (known.has(path)) {
+        result.skipped.push(name);
+        continue;
+      }
+      const scenario = this.toScenario(randomUUID(), await this.readSource(path));
+      await this.write(scenario);
+      const { content: _content, ...summary } = scenario;
+      result.imported.push(summary);
+    }
+    return result;
   }
 
   async reimport(id: string): Promise<Scenario> {
@@ -112,7 +149,7 @@ export class ScenarioService {
     const fileName = source.fileName.replace(/[^\w.\- ]/g, '_');
     return {
       id,
-      title: this.extractTitle(content) ?? fileName.replace(/\.md$/i, ''),
+      title: source.title ?? this.extractTitle(content) ?? fileName.replace(/\.md$/i, ''),
       fileName,
       sourcePath: source.path,
       importedAt: new Date().toISOString(),

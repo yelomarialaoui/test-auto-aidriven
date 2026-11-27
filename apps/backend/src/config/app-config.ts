@@ -14,6 +14,7 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(3001),
   CORS_ORIGIN: z.string().default('http://localhost:3000'),
   DATA_DIR: z.string().default('./data'),
+  SCENARIOS_DIR: z.string().default('./scenarios'),
   OPENAI_API_KEY: z.string().optional(),
   OPENAI_MODEL: z.string().default('gpt-4o'),
   TARGET_URL: z.string().optional(),
@@ -30,6 +31,7 @@ export interface AppConfig {
   port: number;
   corsOrigin: string;
   dataDir: string;
+  scenariosDir: string;
   openAi: { apiKey?: string; model: string };
   defaults: { websiteUrl?: string; username?: string; password?: string };
   browser: { headless: boolean; slowMoMs: number; ignoreHttpsErrors: boolean };
@@ -44,6 +46,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     port: parsed.PORT,
     corsOrigin: parsed.CORS_ORIGIN,
     dataDir: resolve(process.cwd(), parsed.DATA_DIR),
+    scenariosDir: resolve(process.cwd(), parsed.SCENARIOS_DIR),
     openAi: { apiKey: parsed.OPENAI_API_KEY || undefined, model: parsed.OPENAI_MODEL },
     defaults: {
       websiteUrl: parsed.TARGET_URL || undefined,

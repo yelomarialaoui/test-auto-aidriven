@@ -18,6 +18,11 @@ export interface ScenarioDetail extends ScenarioSummary {
   content: string;
 }
 
+export interface FolderImportResult {
+  imported: ScenarioSummary[];
+  skipped: string[];
+}
+
 export interface StepRecord {
   instruction: string;
   result: 'passed' | 'failed';
@@ -76,8 +81,9 @@ export const api = {
   saveSettings: (input: { websiteUrl: string; username: string; password: string }) =>
     request<PublicSettings>('/settings', { method: 'PUT', body: JSON.stringify(input) }),
   listScenarios: () => request<ScenarioSummary[]>('/scenarios'),
-  importScenario: (input: { path: string }) =>
+  importScenario: (input: { fileName: string; content: string; title?: string }) =>
     request<ScenarioSummary>('/scenarios', { method: 'POST', body: JSON.stringify(input) }),
+  importFolder: () => request<FolderImportResult>('/scenarios/import-folder', { method: 'POST' }),
   getScenario: (id: string) => request<ScenarioDetail>(`/scenarios/${encodeURIComponent(id)}`),
   updateScenarioContent: (id: string, content: string) =>
     request<ScenarioSummary>(`/scenarios/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify({ content }) }),

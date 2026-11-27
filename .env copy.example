@@ -1,0 +1,20 @@
+# ---- AI provider (OpenAI) ----
+OPENAI_API_KEY=sk-your-key-here
+OPENAI_MODEL=gpt-4o
+
+# ---- Default test target (can also be changed from the UI; stored in apps/backend/data/settings.json) ----
+TARGET_URL=http://localhost:4000
+TEST_USERNAME=demo@example.com
+TEST_PASSWORD=demo-password
+
+# ---- Backend ----
+PORT=3001
+CORS_ORIGIN=http://localhost:3000
+DATA_DIR=./data
+# Show the Chromium window while the agent works (set to true for CI)
+BROWSER_HEADLESS=false
+BROWSER_SLOW_MO_MS=300
+AGENT_MAX_ITERATIONS=40
+
+# ---- Frontend ----
+NEXT_PUBLIC_API_URL=http://localhost:3001

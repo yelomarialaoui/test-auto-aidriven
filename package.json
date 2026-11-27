@@ -1,0 +1,21 @@
+{
+  "name": "test-auto-aidriven",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AI-driven browser automation: an AI agent executes Markdown test scenarios with Playwright tools.",
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "install:browsers": "npx playwright install chromium",
+    "dev:demo-site": "npm run dev -w @app/demo-site",
+    "dev:backend": "npm run start:dev -w @app/backend",
+    "dev:frontend": "npm run dev -w @app/frontend",
+    "build": "npm run build -w @app/backend && npm run build -w @app/frontend && npm run build -w @app/demo-site",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test -w @app/backend"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

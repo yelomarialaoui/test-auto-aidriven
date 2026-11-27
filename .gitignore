@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.next/
+out/
+*.log
+.env
+.env.*
+data/
+apps/backend/data/
+apps/backend/tsconfig.tsbuildinfo
+apps/frontend/next-env.d.ts
+scenarios/quotation.md

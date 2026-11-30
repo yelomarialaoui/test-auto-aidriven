@@ -2,13 +2,13 @@
  * A small, self-contained demo website used to exercise the AI agent locally.
  * Layout: a top bar with an account icon. Clicking it opens a login dialog
  * (email + password + "Sign in"). Successful login shows a welcome banner.
- * Credentials: DEMO_USERNAME / DEMO_PASSWORD (defaults match .env.example).
+ * Credentials: DEMO_USERNAME / DEMO_PASSWORD (defaults: elomari.alaoui.youssef@gmail.com / password).
  */
 import { createServer, type IncomingMessage } from 'node:http';
 
 const PORT = Number(process.env.DEMO_SITE_PORT ?? 4000);
-const USERNAME = process.env.DEMO_USERNAME ?? 'demo@example.com';
-const PASSWORD = process.env.DEMO_PASSWORD ?? 'demo-password';
+const USERNAME = process.env.DEMO_USERNAME ?? 'elomari.alaoui.youssef@gmail.com';
+const PASSWORD = process.env.DEMO_PASSWORD ?? 'password';
 
 const escapeHtml = (value: string): string =>
   value.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string);
